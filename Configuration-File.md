@@ -27,77 +27,111 @@ The remarks after the `#` are comments and exist for your own book-keeping. As s
 ## `ai`
 Optimizations for entity AI.
 
-#### `use_fast_goal_selection` (boolean)
+#### `use_fast_goal_selection`
+(boolean, default: `true`)
+
 If true, a faster implementation of the goal selector for entity AI will be used. This will generally provide a decent improvement to server tick rates in nearly all cases and is generally safe to enable.
 
-#### `use_entity_tracking` (boolean)
+#### `use_entity_tracking`
+(boolean, default: `true`)
+
 If true, a number of AI goals which query for nearby entities in the world every tick will be changed to use an event-based system for tracking nearby entities. In other words, instead of entities constantly polling to see if other entities are nearby, they will instead be notified only occasionally when such an entity enters their range. This significantly reduces the amount of CPU overhead added by these goals and should be safe to enable.
 
 ## `physics`
 Optimizations for collision detection and resolution.
 
-#### `use_swept_collision_search` (boolean)
+#### `use_swept_collision_search`
+(boolean, default: `true`)
+
 If true, a more precise algorithm will be used for determining which blocks an entity is going to collide with given a motion vector on each tick. This completely eliminates an expensive step requiring blocks to be tested for intersection and can significantly reduce the number of blocks which need to be checked against by only marking those the entity's bounding box will actually intersect.
 
 In situations where entities are trying to move very quickly (such as in a mob farm where an entity is being pushed by many others), this algorithm will reduce the number of blocks being tested by an order of magnitude and greatly improve performance.
 
-#### `use_fast_shape_comparisions` (boolean)
+#### `use_fast_shape_comparisions`
+(boolean, default: `true`)
+
 If true, shape comparison and collision resolution will use much simpler and faster algorithms when trivial block shapes are encountered. This allows for much faster collision resolution against shapes which only contain one normal cube and will provide a significant boost in performance.
 
-#### `use_fast_world_border_checks` (boolean)
+#### `use_fast_world_border_checks`
+(boolean, default: `true`)
+
 If true, the algorithm for checking whether or not an entity is within the world border will be replaced with a much faster axis-aligned bounding box check. Even if the world border has not been changed or entities are not near it, this patch will improve performance.
 
-#### `use_simple_entity_collision_testing` (boolean)
+#### `use_simple_entity_collision_testing`
+(boolean, default: `true`)
+
 If true, a simpler (and much faster) collision testing algorithm will be used to test if an entity is inside of blocks. Additionally, the world border will not be included in a collision test if the player will not collide with it in a given physics step.
 
 ## `entity`
 
 Optimizations for entity ticking.
 
-#### `use_optimized_data_tracker` (boolean)
+#### `use_optimized_data_tracker`
+(boolean, default: `true`)
+
 If true, an optimized map implementation will be used for entity data tracking which avoids integer boxing and a map lookup by using a simple array.
 
-#### `avoid_locking_data_tracker` (boolean)
+#### `avoid_locking_data_tracker`
+(boolean, default: `true`)
+
 If true, the data tracker for entities will not perform locking. This works by making additional
 patches to some network packet classes, requiring them to copy their data on the main-thread (which will later be serialized off-thread.) This could, however unlikely, cause issues if mods are installed which try to access the data tracker on the wrong thread.
 
-#### `use_chunk_cache_for_entities` (boolean)
+#### `use_chunk_cache_for_entities`
+(boolean, default: `true`)
+
 If true, entities will cache nearby chunks to avoid more expensive calls to the world object. This will provide a small improvement even when the world object would otherwise have the chunks cached itself, and a much greater improvement when the chunks would not have been cached. This is generally safe to enable and provides a good performance boost in some situations.
 
-#### `use_streamless_entity_retrieval` (boolean)
+#### `use_streamless_entity_retrieval`
+(boolean, default: `true`)
+
 If true, entities will be selected for collision using an optimized function which avoids functional stream-heavy code. This will generally provide a boost when entities are heavily crowded.
 
-#### `use_block_at_feet_caching` (boolean)
+#### `use_block_at_feet_caching`
+(boolean, default: `true`)
+
 If true, living entities will cache which block is at their feet to improve performance in situations where it is repeatedly checked, such as when entities are heavily crowded and colliding with many blocks.
 
 ## `client`
 
 Client-sided optimizations.
 
-#### `replace_client_time_function` (boolean)
+#### `replace_client_time_function`
+(boolean, default: `true`)
+
 :warning: The impact of this option is uncertain in Minecraft 1.15+ due to the GLFW library being updated.
  
 If true, the client's time function (`glfwGetTime()`) will be replaced with standard Java calls. This can improve performance when multiple threads (i.e. the client and server) are both accessing the timer, which is usually almost always the case in single-player.
 
-#### `use_loading_screen_optimizations` (boolean)
+#### `use_loading_screen_optimizations`
+(boolean, default: `true`)
+
 If true, the loading screen will be patched to reduce the CPU overhead required to render it by an order of magnitude. This is primarily achieved through batching all the tiles to be drawn into a single draw-call and through optimizing the color lookup for a tile.
 
 ## `chunk`
 
 Optimizations for chunks and block data containers.
 
-#### `disable_debug_world_type` (boolean)
+#### `disable_debug_world_type`
+(boolean, default: `true`)
+
 :warning: The impact of this option is uncertain and may cause issues.
 
 If true, additional conditional logic for checking if a world is of the debug type will be removed. This may slightly improve performance in some situations, but will make it impossible to use the debug world type. It's very likely that you didn't know that was a feature or will ever need to use it, so this option is generally worthwhile.
 
-#### `use_optimized_hash_palette` (boolean)
+#### `use_optimized_hash_palette`
+(boolean, default: `true`)
+
 If true, the vanilla hash palette (which maps a small range of integers from chunk data into blocks) will be replaced with an optimized variant.
 
-#### `use_fast_palette_compaction` (boolean)
+#### `use_fast_palette_compaction`
+(boolean, default: `true`)
+
 If true, an optimized method for compacting a chunk's palette upon serialization will be used. This is greatly faster the vanilla implementation and should be safe to use, providing a boost when the server is saving many chunks.
 
-#### `remove_concurrent_modification_checks` (boolean)
+#### `remove_concurrent_modification_checks`
+(boolean, default: `false`)
+
 :warning: This option is experimental and only intended for profiling.
 
 If true, checks which see if a chunk is being concurrently modified will be removed. This may slightly improve performance in some situations, but comes with the dangerous side effect that these kinds of threading issues will not be detected and could go on to create serious problems. This option **does not** make it valid to access chunks from multiple threads, and if the vanilla game or another mod attempts to do so, it will create problems.
@@ -108,29 +142,41 @@ Disabled by default until further testing in vanilla is performed and alternativ
 
 General optimizations which apply to many sections of the game.
 
-#### `use_fast_list_type_filtering` (boolean)
+#### `use_fast_list_type_filtering`
+(boolean, default: `true`)
+
 If true, the expensive check to see if a TypeFilterableList can be filtered by a specific class will only be made when a new list for that type needs to be created.
 
-#### `use_optimized_tick_scheduler` (boolean)
+#### `use_optimized_tick_scheduler`
+(boolean, default: `true`)
+
 If true, the tick scheduler will be replaced with an optimized variant which allows for significantly reduced CPU usage with many scheduled ticks and much faster checking of in-progress ticks. In real world terms, this means that the tick settling which occurs right after generating chunks will take much less time, and redstone ticking will be slightly faster. This implementation has been tested extensively, but some issues might still lurk.
 
-#### `reduce_object_allocations` (boolean)
+#### `reduce_object_allocations`
+(boolean, default: `true`)
+
 :warning: This option is deprecated and will soon be broken up into multiple sub-patches.
 
 If true, a handful of small patches will be made to avoid unnecessary memory allocations throughout the game.
 
-#### `cache_hashcode_calculations` (boolean)
+#### `cache_hashcode_calculations` 
+(boolean, default: `true`)
+
 :warning: This option is deprecated and will soon be broken up into multiple sub-patches.
 
 If true, a handful of small patches will be made to avoid unnecessary hashcode recalculation throughout the game.
 
-#### `use_fast_math_utility_logic` (boolean)
+#### `use_fast_math_utility_logic`
+(boolean, default: `true`)
+
 If true, some math utility classes will be patched with various optimizations in order to reduce the general overhead in operations such as switching/rotating axis's or shifting block positions. This does not make any optimizations to trigonometric functions or the like of them!
 
 ## `redstone`
 Redstone optimizations.
 
-#### `use_redstone_dust_optimizations` (boolean)
+#### `use_redstone_dust_optimizations`
+(boolean, default: `false`)
+
 :warning: This option is INCUBATING and currently causes issues! Please do not enable unless you are willing to debug issues.
 
 If true, Redstone dust will use an optimized update system which avoids unnecessary block updates (fixing MC-81098). Additionally, the update order of redstone dust is made deterministic (fixing MC-11193).
@@ -144,13 +190,17 @@ This is disabled by default as it is an INCUBATING feature. This will likely con
 ## `region`
 Region file format optimizations.
 
-#### `reduce_session_lock_checks` (boolean)
+#### `reduce_session_lock_checks`
+(boolean, default: `true`)
+
 If true, the world's session lock will only be checked one before saving all pending chunks versus once for every chunk saved. This provides a small boost in performance when handing off chunks to be saved from the main server thread.
 
 ## `other`
 Miscellaneous optimizations.
 
-#### `use_small_tag_array_optimization` (boolean)
+#### `use_small_tag_array_optimization`
+(boolean, default: `true`)
+
 :warning: The impact of this option is uncertain and may be removed in the future.
 
 If true, tags with very few entries (<=5) will use array scanning instead of a hash table, which might slightly improve performance when checking to see if a block/fluid is contained within a tag.
@@ -158,8 +208,12 @@ If true, tags with very few entries (<=5) will use array scanning instead of a h
 ## `debug`
 Options for people wishing to hack on the code or debug issues. These are all disabled by default.
 
-#### `allow_tracer_visualization` (boolean)
+#### `allow_tracer_visualization`
+(boolean, default: `false`)
+
 If true, the client will be patched to allow the visualization of "tracers" used for debugging.
 
-#### `trace_swept_collisions` (boolean)
+#### `trace_swept_collisions`
+(boolean, default: `false`)
+
 If true, swept entity bounding box collisions will be traced. This adds a non-trivial amount of overhead and may destroy performance!
