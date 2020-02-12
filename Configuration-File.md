@@ -96,13 +96,6 @@ If true, living entities will cache which block is at their feet to improve perf
 
 Client-sided optimizations.
 
-#### `replace_client_time_function`
-(boolean, default: `true`)
-
-:warning: The impact of this option is uncertain in Minecraft 1.15+ due to the GLFW library being updated.
- 
-If true, the client's time function (`glfwGetTime()`) will be replaced with standard Java calls. This can improve performance when multiple threads (i.e. the client and server) are both accessing the timer, which is usually almost always the case in single-player.
-
 #### `use_loading_screen_optimizations`
 (boolean, default: `true`)
 
@@ -111,13 +104,6 @@ If true, the loading screen will be patched to reduce the CPU overhead required 
 ## `chunk`
 
 Optimizations for chunks and block data containers.
-
-#### `disable_debug_world_type`
-(boolean, default: `true`)
-
-:warning: The impact of this option is uncertain and may cause issues.
-
-If true, additional conditional logic for checking if a world is of the debug type will be removed. This may slightly improve performance in some situations, but will make it impossible to use the debug world type. It's very likely that you didn't know that was a feature or will ever need to use it, so this option is generally worthwhile.
 
 #### `use_optimized_hash_palette`
 (boolean, default: `true`)
