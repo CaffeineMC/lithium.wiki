@@ -37,6 +37,11 @@ If true, a faster implementation of the goal selector for entity AI will be used
 
 If true, a number of AI goals which query for nearby entities in the world every tick will be changed to use an event-based system for tracking nearby entities. In other words, instead of entities constantly polling to see if other entities are nearby, they will instead be notified only occasionally when such an entity enters their range. This significantly reduces the amount of CPU overhead added by these goals and should be safe to enable.
 
+#### `use_fast_brain`
+(boolean, default: `true`)
+
+If true, the complex AI brain system used by Villagers and some other entities will be optimized through replacing the streams-based code with more traditional iteration. This can reduce a huge amount of CPU and memory allocation overhead, speeding up the game when entities using this system are present in the world. 
+ 
 ## `physics`
 Optimizations for collision detection and resolution.
 
@@ -156,6 +161,34 @@ If true, a handful of small patches will be made to avoid unnecessary hashcode r
 (boolean, default: `true`)
 
 If true, some math utility classes will be patched with various optimizations in order to reduce the general overhead in operations such as switching/rotating axis's or shifting block positions. This does not make any optimizations to trigonometric functions or the like of them!
+
+#### `use_block_pos_optimizations`
+(boolean, default: `true`)
+
+This patch makes the fields in Vec3i non-final and then redirects usages of the copied fields in BlockPos$Mutable to those in Vec3i. With this change, the fields and overrides in BlockPos$Mutable are made redundant, and as such, they are deleted afterwards by the patch to allow the JVM to more trivially inline the base methods.
+
+In testing, this patch provides a significant improvement to the aforementioned methods, but also to essentially
+any code which deals with both mutable and immutable block positions. Dumping the compiled machine code for
+these methods with the patch present reveals that the function calls have in fact been replaced with simple
+memory fetches.
+
+If this option is enabled, these optimizations will be applied.
+
+## `world`
+World logic optimizations.
+
+#### `use_fast_explosions`
+(boolean, default: `true`)
+
+If true, explosions (which includes TNT) will be patched to reduce their impact on server tick rates. This patch does a number of things to achieve these gains:
+- The set responsible for de-duplicating the collection of touched block positions (`HashSet<BlockPos>`) is replaced with a long integer set. Using integer encoding for the block positions provides a massive speedup and prevents us from needing to allocate a block position for every step we make along each ray, eliminating essentially all the memory allocations of this function.
+- While stepping along a cast ray, we check to see whether or not we are still in the same block and re-use the result from the previous step to determine how much resistance will be applied. 
+- Chunks are cached locally and the block and fluid lookup steps are combined to reduce data retrieval overhead.
+
+#### `use_fast_poi_retrieval`
+(boolean, default: `true`)
+
+If true, when an entity queries the world for Points of Interests, an optimized function will be used to retrieve all points within a chunk column, rather than the vanilla method of querying once for every sub-chunk (making 16 queries overall.)
 
 ## `redstone`
 Redstone optimizations.
