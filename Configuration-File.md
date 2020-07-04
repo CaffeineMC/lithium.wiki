@@ -9,12 +9,11 @@ Each category below includes a list of options which can be changed by the user.
 All configuration options in Lithium are simple key-value pairs. In other words, you first specify the option's name, followed by the desired value, like so:
 
 ```properties
-use_fast_goal_selection=true
-eat_bagels_rapidly=true
+mixin.ai.pathing=false
+mixin.gen.biome_noise_cache=false
 ```
 
 The remarks after the `#` are comments and exist for your own book-keeping. As such, you don't need to include them, but you might want to include a note as to why you're modifying a default value.
-
 
 # Configuration options
 
@@ -82,31 +81,30 @@ If true, the algorithm for checking whether or not an entity is within the world
 
 Optimizations for entity ticking.
 
-#### `entity.data_tracker.use_arrays`
+#### `mixin.entity.data_tracker.use_arrays`
 (boolean, default: `true`)
 
 If true, an optimized map implementation will be used for entity data tracking which avoids integer boxing and a map lookup by using a simple array.
 
-#### `entity.data_tracker.no_locks`
+#### `mixin.entity.data_tracker.no_locks`
 (boolean, default: `true`)
 
 If true, unnecessary locking code will be removed from the data tracker used for entities. This code used to have a purpose in older versions of the game, but has since become irrelevant. This could, however unlikely, cause issues if mods are installed which try to access the data tracker on the wrong thread.
 
-#### `entity.block_cache`
+#### `mixin.entity.block_cache`
 (boolean, default: `true`)
 
 If true, living entities will cache which block is at their feet to improve performance in situations where it is repeatedly checked, such as when entities are heavily crowded and colliding with many blocks.
 
-#### `entity.collisions`
+#### `mixin.entity.collisions`
 (boolean, default: `true`)
 
 If true, a number of optimizations will be applied to entity collision detection and resolution in order to speed up some common operations. This can greatly reduce the amount of time entity ticking takes in a server.
 
-#### `entity.stream_entity_collisions_lazily`
+#### `mixin.entity.stream_entity_collisions_lazily`
 (boolean, default: `true`)
 
 If true, blocks will be scanned first instead of entities when determining which shapes an entity is colliding against. This provides a small speed-up as most entities will almost always be colliding with a block before another entity, allowing the expensive entity retrieval to be skipped. 
-
 
 ### World Generation
 Optimizations for world generation and population.
