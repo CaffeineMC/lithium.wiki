@@ -1,4 +1,4 @@
-Lithium makes use of the [TOML language](https://github.com/toml-lang/toml) for its configuration file. If the configuration file does not exist during game start-up, a blank file with a comment to this page will be created. 
+Lithium makes use of the [Java properties format](https://docs.oracle.com/cd/E23095_01/Platform.93/ATGProgGuide/html/s0204propertiesfileformat01.html) for its configuration file. If the configuration file does not exist during game start-up, a blank file with a comment to this page will be created. 
 
 This configuration file defines *overrides* for options in Lithium, and as such, a blank file is perfectly normal! It simply means that you'd like to use all the default values.
 
@@ -6,17 +6,11 @@ Each category below includes a list of options which can be changed by the user.
 
 ### Editing the configuration file
 
-All configuration options in Lithium exist under a category name. In order to override a configuration option, you will need to specify the option under the table header for its category. If you have not already created the category's header, start with doing so:
+All configuration options in Lithium are simple key-value pairs. In other words, you first specify the option's name, followed by the desired value, like so:
 
-```toml
-[ai]
-```
-
-Then add whichever options you want to modify in that category below it, like so:
-
-```toml
-use_fast_goal_selection = true
-eat_bagels_rapidly = true
+```properties
+use_fast_goal_selection=true
+eat_bagels_rapidly=true
 ```
 
 The remarks after the `#` are comments and exist for your own book-keeping. As such, you don't need to include them, but you might want to include a note as to why you're modifying a default value.
@@ -24,103 +18,144 @@ The remarks after the `#` are comments and exist for your own book-keeping. As s
 
 # Configuration options
 
-## `ai`
-Optimizations for entity AI.
+## Entity AI
 
-#### `use_fast_goal_selection`
+#### `mixin.ai.goal`
 (boolean, default: `true`)
 
 If true, a faster implementation of the goal selector for entity AI will be used. This will generally provide a decent improvement to server tick rates in nearly all cases and is generally safe to enable.
 
-#### `use_entity_tracking`
+#### `mixin.ai.nearby_entity_tracking`
 (boolean, default: `true`)
 
 If true, a number of AI goals which query for nearby entities in the world every tick will be changed to use an event-based system for tracking nearby entities. In other words, instead of entities constantly polling to see if other entities are nearby, they will instead be notified only occasionally when such an entity enters their range. This significantly reduces the amount of CPU overhead added by these goals and should be safe to enable.
 
-#### `use_fast_brain`
+#### `mixin.ai.pathing`
+(boolean, default: `true`)
+
+If true, a faster code path will be used for determining what kind of path-finding node type is associated with a given block. Additionally, a faster chunk cache will be used for accessing blocks while evaluating paths.
+
+#### `mixin.ai.poi`
+(boolean, default: `true`)
+ 
+If true, a secondary lookup table will be used for points of interests used by Villagers and other complex mob AIs. When one of these entities goes to lookup nearby points of interests, they will then be able to scan all points in a chunk in one operation rather than needing to scan each sub-chunk individually. This can greatly reduce the amount of overhead incurred by these tasks.
+
+#### `mixin.ai.raid`
+(boolean, default: `true`)
+
+If true, raid logic will be optimized to avoid expensive logic and network updates, which might help with certain raid farms.
+
+#### `mixin.ai.task`
 (boolean, default: `true`)
 
 If true, the complex AI brain system used by Villagers and some other entities will be optimized through replacing the streams-based code with more traditional iteration. This can reduce a huge amount of CPU and memory allocation overhead, speeding up the game when entities using this system are present in the world. 
- 
-## `physics`
+
+## Shapes
 Optimizations for collision detection and resolution.
 
-#### `use_swept_collision_search`
+#### `mixin.specialized_shapes`
 (boolean, default: `true`)
 
-If true, a more precise algorithm will be used for determining which blocks an entity is going to collide with given a motion vector on each tick. This completely eliminates an expensive step requiring blocks to be tested for intersection and can significantly reduce the number of blocks which need to be checked against by only marking those the entity's bounding box will actually intersect.
+If true, specialized implementations will be used for certain classes of shapes (such as full block or empty shapes) in collision detection and resolution. This can greatly reduce the overhead involved in testing entities for collision detection against blocks in the world, as most block interactions will involve simple shapes.
 
-In situations where entities are trying to move very quickly (such as in a mob farm where an entity is being pushed by many others), this algorithm will reduce the number of blocks being tested by an order of magnitude and greatly improve performance.
-
-#### `use_fast_shape_comparisions`
+#### `mixin.shapes.blockstate_cache`
 (boolean, default: `true`)
 
-If true, shape comparison and collision resolution will use much simpler and faster algorithms when trivial block shapes are encountered. This allows for much faster collision resolution against shapes which only contain one normal cube and will provide a significant boost in performance.
+If true, the property cache attached to every block state will be extended to contain additional properties which are commonly used in checking whether or not a given block can support another Redstone component. This can provide a small speed up when many Redstone block updates are occurring.
+
+#### `mixin.shapes.precompute_shape_arrays`
+(boolean, default: `true`)
+
+If true, vertex arrays for some shape types will be cached in order to prevent unnecessary allocations.
+
+#### `mixin.shape_merging`
+(boolean, default: `true`)
+
+If true, an optimized algorithm will be used for merging and comparing block shapes. This can greatly speed up many common operations in the game.
 
 #### `use_fast_world_border_checks`
 (boolean, default: `true`)
 
 If true, the algorithm for checking whether or not an entity is within the world border will be replaced with a much faster axis-aligned bounding box check. Even if the world border has not been changed or entities are not near it, this patch will improve performance.
 
-#### `use_simple_entity_collision_testing`
-(boolean, default: `true`)
-
-If true, a simpler (and much faster) collision testing algorithm will be used to test if an entity is inside of blocks. Additionally, the world border will not be included in a collision test if the player will not collide with it in a given physics step.
-
-## `entity`
+## Entities and Mobs
 
 Optimizations for entity ticking.
 
-#### `use_optimized_data_tracker`
+#### `entity.data_tracker.use_arrays`
 (boolean, default: `true`)
 
 If true, an optimized map implementation will be used for entity data tracking which avoids integer boxing and a map lookup by using a simple array.
 
-#### `avoid_locking_data_tracker`
+#### `entity.data_tracker.no_locks`
 (boolean, default: `true`)
 
-If true, the data tracker for entities will not perform locking. This works by making additional
-patches to some network packet classes, requiring them to copy their data on the main-thread (which will later be serialized off-thread.) This could, however unlikely, cause issues if mods are installed which try to access the data tracker on the wrong thread.
+If true, unnecessary locking code will be removed from the data tracker used for entities. This code used to have a purpose in older versions of the game, but has since become irrelevant. This could, however unlikely, cause issues if mods are installed which try to access the data tracker on the wrong thread.
 
-#### `use_chunk_cache_for_entities`
-(boolean, default: `true`)
-
-If true, entities will cache nearby chunks to avoid more expensive calls to the world object. This will provide a small improvement even when the world object would otherwise have the chunks cached itself, and a much greater improvement when the chunks would not have been cached. This is generally safe to enable and provides a good performance boost in some situations.
-
-#### `use_streamless_entity_retrieval`
-(boolean, default: `true`)
-
-If true, entities will be selected for collision using an optimized function which avoids functional stream-heavy code. This will generally provide a boost when entities are heavily crowded.
-
-#### `use_block_at_feet_caching`
+#### `entity.block_cache`
 (boolean, default: `true`)
 
 If true, living entities will cache which block is at their feet to improve performance in situations where it is repeatedly checked, such as when entities are heavily crowded and colliding with many blocks.
 
-## `client`
-
-Client-sided optimizations.
-
-#### `use_loading_screen_optimizations`
+#### `entity.collisions`
 (boolean, default: `true`)
 
-If true, the loading screen will be patched to reduce the CPU overhead required to render it by an order of magnitude. This is primarily achieved through batching all the tiles to be drawn into a single draw-call and through optimizing the color lookup for a tile.
+If true, a number of optimizations will be applied to entity collision detection and resolution in order to speed up some common operations. This can greatly reduce the amount of time entity ticking takes in a server.
 
-## `chunk`
+#### `entity.stream_entity_collisions_lazily`
+(boolean, default: `true`)
+
+If true, blocks will be scanned first instead of entities when determining which shapes an entity is colliding against. This provides a small speed-up as most entities will almost always be colliding with a block before another entity, allowing the expensive entity retrieval to be skipped. 
+
+
+### World Generation
+Optimizations for world generation and population.
+
+#### `mixin.fast_noise_interpolation`
+(boolean, default: `true`)
+
+If true, the chunk generator will be optimized to avoid sampling noise levels for interpolation in y-coordinates where the value range produces a constant value. This can greatly speed up world generation in the Overworld through eliminating many unnecessary and expensive samples.
+
+#### `mixin.gen.biome_noise_cache`
+(boolean, default: `true`)
+
+If true, an optimized cache will be used for storing noise data used in biome sampling. This can greatly reduce the amount of time spent generating or searching for biomes.
+
+#### `mixin.gen.chunk_region`
+(boolean, default: `true`)
+
+If true, an optimized chunk cache will be used for world population features which avoids array indirection and complex logic.
+
+#### `mixin.gen.fast_layer_sampling`
+(boolean, default: `true`)
+
+If true, biome layer sampling will optimized to avoid sampling adjacent locations or layers unless absolutely necessary.
+
+#### `mixin.gen.voronoi_biomes`
+(boolean, default: `true`)
+
+If true, voronoi sampling for biomes will be optimized to avoid object allocations and to use cheaper bit-banging instead of the expensive modulo operations. This can greatly improve the speed at which topical biomes are calculated.
+
+#### `mixin.gen.fast_multi_source_biomes`
+(boolean, default: `true`)
+
+If true, a number of optimizations will be applied to world generation layers which sample from multiple biome layers. Primarily, this involves eliminating stream-heavy code. This can greatly speed up world generation in dimensions like the Nether.
+
+## Chunk
 
 Optimizations for chunks and block data containers.
 
-#### `use_optimized_hash_palette`
+#### `mixin.chunk.palette`
 (boolean, default: `true`)
 
 If true, the vanilla hash palette (which maps a small range of integers from chunk data into blocks) will be replaced with an optimized variant.
 
-#### `use_fast_palette_compaction`
+#### `mixin.chunk.serialization`
 (boolean, default: `true`)
 
 If true, an optimized method for compacting a chunk's palette upon serialization will be used. This is greatly faster the vanilla implementation and should be safe to use, providing a boost when the server is saving many chunks.
 
-#### `remove_concurrent_modification_checks`
+#### `mixin.chunk.no_locking`
 (boolean, default: `false`)
 
 :warning: This option is experimental and only intended for profiling.
@@ -129,55 +164,40 @@ If true, checks which see if a chunk is being concurrently modified will be remo
 
 Disabled by default until further testing in vanilla is performed and alternatives are looked into.
 
-## `general`
 
-General optimizations which apply to many sections of the game.
+## World
 
-#### `use_fast_list_type_filtering`
+#### `mixin.world.tick_scheduler`
 (boolean, default: `true`)
 
-If true, the expensive check to see if a TypeFilterableList can be filtered by a specific class will only be made when a new list for that type needs to be created.
+If true, the tick scheduler will be replaced with an optimized variant which allows for significantly reduced CPU usage with many scheduled ticks and much faster checking of in-progress ticks. In real world terms, this means that the tick settling which occurs right after generating chunks will take much less time, and redstone ticking will be slightly faster. Additionally, scheduled ticks will be stored in a secondary index which allows chunk saving to quickly grab ticks within a region instead of needing to iterate over all scheduled ticks in the world.
 
-#### `use_optimized_tick_scheduler`
+#### `mixin.world.chunk_access`
 (boolean, default: `true`)
 
-If true, the tick scheduler will be replaced with an optimized variant which allows for significantly reduced CPU usage with many scheduled ticks and much faster checking of in-progress ticks. In real world terms, this means that the tick settling which occurs right after generating chunks will take much less time, and redstone ticking will be slightly faster. This implementation has been tested extensively, but some issues might still lurk.
+If true, the server's chunk manager will have patches applied to it in order to reduce the amount of time it takes to fetch a chunk from the world. This will greatly speed up many operations in the game that need to read or modify blocks in the world, whether the chunk is in the cache or not.
 
-#### `reduce_object_allocations`
+#### `mixin.world.chunk_inline_block_access`
 (boolean, default: `true`)
 
-:warning: This option is deprecated and will soon be broken up into multiple sub-patches.
+If true, accessing blocks through a chunk will be optimized to reduce the instruction count. This can provide a modest speed-up when accessing blocks in the world.
 
-If true, a handful of small patches will be made to avoid unnecessary memory allocations throughout the game.
-
-#### `cache_hashcode_calculations` 
+#### `mixin.chunk_task_system`
 (boolean, default: `true`)
 
-:warning: This option is deprecated and will soon be broken up into multiple sub-patches.
+If true, an optimized task submission system will be used for scheduling jobs pertaining to chunks. This can provide a massive speed-up when many light updates or block updates are being scheduled.
 
-If true, a handful of small patches will be made to avoid unnecessary hashcode recalculation throughout the game.
-
-#### `use_fast_math_utility_logic`
+#### `mixin.chunk_tickets`
 (boolean, default: `true`)
 
-If true, some math utility classes will be patched with various optimizations in order to reduce the general overhead in operations such as switching/rotating axis's or shifting block positions. This does not make any optimizations to trigonometric functions or the like of them!
+If true, an optimized algorithm for removing obsolete chunk tickets will be used during world ticking.
 
-#### `use_block_pos_optimizations`
+#### `mixin.chunk_ticking`
 (boolean, default: `true`)
 
-This patch makes the fields in Vec3i non-final and then redirects usages of the copied fields in BlockPos$Mutable to those in Vec3i. With this change, the fields and overrides in BlockPos$Mutable are made redundant, and as such, they are deleted afterwards by the patch to allow the JVM to more trivially inline the base methods.
+If true, scanning for players in nearby chunks during mob spawning ticks will be optimized to remove stream-heavy code.
 
-In testing, this patch provides a significant improvement to the aforementioned methods, but also to essentially
-any code which deals with both mutable and immutable block positions. Dumping the compiled machine code for
-these methods with the patch present reveals that the function calls have in fact been replaced with simple
-memory fetches.
-
-If this option is enabled, these optimizations will be applied.
-
-## `world`
-World logic optimizations.
-
-#### `use_fast_explosions`
+#### `mixin.explosions`
 (boolean, default: `true`)
 
 If true, explosions (which includes TNT) will be patched to reduce their impact on server tick rates. This patch does a number of things to achieve these gains:
@@ -185,54 +205,50 @@ If true, explosions (which includes TNT) will be patched to reduce their impact 
 - While stepping along a cast ray, we check to see whether or not we are still in the same block and re-use the result from the previous step to determine how much resistance will be applied. 
 - Chunks are cached locally and the block and fluid lookup steps are combined to reduce data retrieval overhead.
 
-#### `use_fast_poi_retrieval`
+#### `mixin.mob_spawning`
 (boolean, default: `true`)
 
-If true, when an entity queries the world for Points of Interests, an optimized function will be used to retrieve all points within a chunk column, rather than the vanilla method of querying once for every sub-chunk (making 16 queries overall.)
+If true, optimized collection types will be used for mob spawning lists in order to speed up comparison operations that are performed very frequently every tick.
 
-## `redstone`
-Redstone optimizations.
-
-#### `use_redstone_dust_optimizations`
-(boolean, default: `false`)
-
-:warning: This option is INCUBATING and currently causes issues! Please do not enable unless you are willing to debug issues.
-
-If true, Redstone dust will use an optimized update system which avoids unnecessary block updates (fixing MC-81098). Additionally, the update order of redstone dust is made deterministic (fixing MC-11193).
-
-These patches will provide a huge improvement when updating dust, but might affect contraptions which rely on the non-deterministic update order of dust (known as "locational contraptions").
-
-This is unfortunate and goes against the strongest belief of the mod (being that we don't change vanilla behaviours) but it is impossible to maintain behaviour which is non-deterministic. Even though this behaviour is often said to be consistent given the same location in a world, this is only a happy coincidence. The implementation of `Set` (which is the type responsible for ordering these updates) makes no guarantees about its order, meaning that a simple update to Java or the usage of another JVM could result in the order being changed.
-
-This is disabled by default as it is an INCUBATING feature. This will likely conflict with any other mods which make similar patches.
-
-## `region`
-Region file format optimizations.
-
-#### `reduce_session_lock_checks`
+#### `mixin.math.fast_util`
 (boolean, default: `true`)
 
-If true, the world's session lock will only be checked one before saving all pending chunks versus once for every chunk saved. This provides a small boost in performance when handing off chunks to be saved from the main server thread.
+If true, some math utility classes will be patched with various optimizations in order to reduce the general overhead in operations such as switching/rotating axis's or shifting block positions. This does not make any optimizations to trigonometric functions or the like of them!
 
-## `other`
-Miscellaneous optimizations.
+### Blocks
 
-#### `use_small_tag_array_optimization`
+#### `mixin.block.flatten_states`
 (boolean, default: `true`)
 
-:warning: The impact of this option is uncertain and may be removed in the future.
+If true, block states will be extended to store their contained fluid in order to speed up many fluid-checking operations.
 
-If true, tags with very few entries (<=5) will use array scanning instead of a hash table, which might slightly improve performance when checking to see if a block/fluid is contained within a tag.
+#### `mixin.block.piston_shapes`
+(boolean, default: `true`)
 
-## `debug`
-Options for people wishing to hack on the code or debug issues. These are all disabled by default.
+If true, pistons will be modified to cache their various block shapes for all extended and rotated positions. This can greatly reduce their overhead during block updates through eliminating repeated shape merging operations.
 
-#### `allow_tracer_visualization`
-(boolean, default: `false`)
 
-If true, the client will be patched to allow the visualization of "tracers" used for debugging.
 
-#### `trace_swept_collisions`
-(boolean, default: `false`)
+## Other
 
-If true, swept entity bounding box collisions will be traced. This adds a non-trivial amount of overhead and may destroy performance!
+General optimizations which apply to some miscellaneous sections of the game.
+
+#### `mixin.collections.entity_filtering`
+(boolean, default: `true`)
+
+If true, the expensive check to see if a TypeFilterableList can be filtered by a specific class will only be made when a new list for that type needs to be created.
+
+#### `mixin.alloc.chunk_random`
+(boolean, default: `true`)
+
+If true, random block ticking will be optimized to no longer use block position allocations, thereby reducing the object allocation rate.
+
+#### `mixin.alloc.enum_values`
+(boolean, default: `true`)
+
+If true, a number of locations in the game will be patched to not call `Enum#values()` in hot code. Each one of these calls would othewrise clone the backing array in order to protect against writers, which in turn would create large allocations that slow the game down.
+
+#### `mixin.tag`
+(boolean, default: `true`)
+
+If true, a specialized implementation which uses linear array scanning will be used for tags with very few elements, speeding up some checks.
