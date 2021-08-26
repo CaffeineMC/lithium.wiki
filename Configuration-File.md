@@ -17,6 +17,8 @@ The remarks after the `#` are comments and exist for your own book-keeping. As s
 
 # Configuration options
 
+This list of options is not updated very frequently and might be outdated. For an updated list of options, check https://github.com/CaffeineMC/lithium-fabric/blob/1.17.x/dev/src/main/java/me/jellysquid/mods/lithium/common/config/LithiumConfig.java .
+
 ## Entity AI
 
 #### `mixin.ai`
