@@ -1,3 +1,8 @@
+This wiki page is outdated. Check
+https://github.com/CaffeineMC/lithium-fabric/blob/1.19.x/dev/lithium-mixin-config.md
+instead. Make sure to select the according branch
+
+
 Lithium makes use of the [Java properties format](https://docs.oracle.com/cd/E23095_01/Platform.93/ATGProgGuide/html/s0204propertiesfileformat01.html) for its configuration file. If the configuration file does not exist during game start-up, a blank file with a comment to this page will be created. 
 
 This configuration file defines *overrides* for options in Lithium, and as such, a blank file is perfectly normal! It simply means that you'd like to use all the default values.
