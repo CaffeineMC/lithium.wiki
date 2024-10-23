@@ -7,3 +7,10 @@ You can disable lithium's features from your fabric-mod.json. The intended use i
   }
 }
 ```
+
+[Untested, open an issue if this doesn't work]
+For Neoforge, this needs to go into your toml file:
+
+```
+["lithium:options"] "mixin.alloc.composter" = false
+```
