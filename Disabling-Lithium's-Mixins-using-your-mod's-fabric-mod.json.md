@@ -3,6 +3,7 @@ You can disable lithium's features from your fabric-mod.json. The intended use i
 Here is an example how to disable the mixin.alloc.composter option:
 
 ## Fabric (fabric.mod.json)
+Place this before the last `}`
 ```json
 "custom": {
   "lithium:options": {
@@ -12,7 +13,7 @@ Here is an example how to disable the mixin.alloc.composter option:
 ```
 
 ## Neoforge (neoforge.mods.toml)
-
+Place this at the end
 ```
 ["lithium:options"]
 "mixin.alloc.composter" = false
