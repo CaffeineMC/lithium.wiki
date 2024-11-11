@@ -19,4 +19,5 @@ Place this at the end
 "mixin.alloc.composter" = false
 ```
 
+# Note
 Previous versions of this page were missing the "mixin."-prefix. If the declared option is not found, Lithium will automatically prefix "mixin." in versions >= 0.14.2.
