@@ -2,11 +2,11 @@
 
 Last updated: January 17th, 2025
 
-| Minecraft        | Fabric               | NeoForge       |
-|------------------|----------------------|----------------|
-| 1.21.4           | ✅ Current            | ✅ Current      |
-| 1.21.2 - 1.21.3  | ✅ Current            | ✅ Current      |
-| 1.21.1           | ✅ Current            | ✅ Current      |
+| Minecraft        | Fabric               | NeoForge      |
+|------------------|----------------------|---------------|
+| 1.21.4           | ✅ Current           | ✅ Current     |
+| 1.21.2 - 1.21.3  | ⚠️ Deprecated        | ⚠️ Deprecated  |
+| 1.21.1           | ✅ Current           | ✅ Current     |
 | 1.21.0 - 1.20.6  | ⚠️ Deprecated        | 🚫 Unavailable | 
 | 1.20.1           | ❄️ Long-term support | 🚫 Unavailable |
 | 1.20.0 and older | ⚠️ Deprecated        | 🚫 Unavailable |
