@@ -1,9 +1,10 @@
 ### Quick Reference
 
-Last updated: January 20th, 2025
+Last updated: April 6th, 2025
 
 | Minecraft        | Fabric               | NeoForge      |
 |------------------|----------------------|---------------|
+| 1.21.5           | ✅ Current           | ✅ Current     |
 | 1.21.4           | ✅ Current           | ✅ Current     |
 | 1.21.2 - 1.21.3  | ⚠️ Deprecated        | ⚠️ Deprecated  |
 | 1.21.1           | ✅ Current           | ✅ Current     |
